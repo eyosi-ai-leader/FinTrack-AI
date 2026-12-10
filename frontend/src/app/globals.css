@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Dark theme (default), colors taken from your design */
+:root {
+  --bg: #0b0f14;
+  --card: #121821;
+  --soft: #16202b;
+  --line: #1e2936;
+  --text: #e8eef5;
+  --muted: #9aa7b8;
+  --green: #3ddc97;
+  --blue: #7aa7ff;
+  --amber: #ffb547;
+  --red: #ff8a80;
+  --purple: #c9a7ff;
+  --on: #06210f;
+  --grid: rgba(122, 167, 255, 0.06);
+  --glow: rgba(61, 220, 151, 0.14);
+}
+
+/* Light theme, used later by the theme toggle */
+[data-theme="light"] {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --soft: #eaf0f7;
+  --line: #e1e8f0;
+  --text: #0b0f14;
+  --muted: #5b6b7e;
+  --green: #1fb574;
+  --blue: #3b6fe0;
+  --amber: #f29a1f;
+  --red: #d6453d;
+  --purple: #8a5ce0;
+  --on: #ffffff;
+  --grid: rgba(59, 111, 224, 0.07);
+  --glow: rgba(31, 181, 116, 0.12);
+}
+
+/* Gives Tailwind short class names: bg-card, text-muted, border-line, font-display ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
+  --color-amber: var(--amber);
+  --color-red: var(--red);
+  --color-purple: var(--purple);
+  --color-on: var(--on);
+  --font-display: var(--font-space), sans-serif;
+  --font-sans: var(--font-plex), sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
+}
+
+body {
+  color: var(--text);
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 400px at 15% -5%, var(--glow), transparent),
+    radial-gradient(700px 400px at 95% 0, rgba(122, 167, 255, 0.1), transparent),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+}

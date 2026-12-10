@@ -1,0 +1,15 @@
+@"
+**/node_modules/
+**/.next/
+**/out/
+**/target/
+**/.env
+**/.env.*
+!**/.env.example
+.idea/
+**/.idea/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+"@ | Set-Content .gitignore

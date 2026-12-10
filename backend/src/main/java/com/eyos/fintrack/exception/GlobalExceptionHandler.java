@@ -28,19 +28,25 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", ex.getMessage(), "code", "EMAIL_NOT_VERIFIED"));
     }
 
-    // NEW: record not found (or it belongs to another user) -> 404
+    // Record not found (or it belongs to another user) -> 404
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
-    // NEW: duplicate budget (same category and period) -> 409
+    // Duplicate budget (same category and period) -> 409
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<Map<String, String>> handleConflict(ConflictException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
     }
 
-    // NEW: broken JSON, or a wrong value like paymentMethod "BITCOIN" -> 400
+    // NEW: a rule was broken, for example withdrawing more than the saved amount -> 400
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Map<String, String>> handleBadRequest(BadRequestException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", ex.getMessage()));
+    }
+
+    // Broken JSON, or a wrong value like paymentMethod "BITCOIN" -> 400
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

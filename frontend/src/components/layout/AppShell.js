@@ -13,7 +13,7 @@ const NAV = [
   { label: "Expenses", href: "/expenses", icon: "↘" },
   { label: "Budgets", href: "/budgets", icon: "◎" },
   { label: "Reports", href: null, icon: "▤" },
-  { label: "Goals", href: null, icon: "⚑" },
+  { label: "Goals", href: "/goals", icon: "⚑" },
 ];
 
 function NavItem({ item, active, compact = false }) {

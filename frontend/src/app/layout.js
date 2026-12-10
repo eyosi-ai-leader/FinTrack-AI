@@ -21,6 +21,9 @@ export const metadata = {
   description: "Track income, expenses, budgets and goals",
 };
 
+// Runs before the page is drawn: applies the saved theme (dark if none saved)
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("fintrack_theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){}})();`;
+
 export default function RootLayout({ children }) {
   return (
     <html
@@ -29,6 +32,9 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${space.variable} ${plex.variable} ${plexMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning className="font-sans antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>

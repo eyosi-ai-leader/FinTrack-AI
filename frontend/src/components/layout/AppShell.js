@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/common/Logo";
+import ThemeToggle from "@/components/common/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 
 // href: null means "page not built yet"
@@ -10,7 +11,7 @@ const NAV = [
   { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Income", href: "/income", icon: "↗" },
   { label: "Expenses", href: "/expenses", icon: "↘" },
-  { label: "Budgets", href: null, icon: "◎" },
+  { label: "Budgets", href: "/budgets", icon: "◎" },
   { label: "Reports", href: null, icon: "▤" },
   { label: "Goals", href: null, icon: "⚑" },
 ];
@@ -81,12 +82,15 @@ export default function AppShell({ children }) {
         <header className="border-b border-line bg-card/40 backdrop-blur lg:hidden">
           <div className="flex items-center justify-between p-4">
             <Logo />
-            <button
-              onClick={logout}
-              className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-soft"
-            >
-              Log out
-            </button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <button
+                onClick={logout}
+                className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-soft"
+              >
+                Log out
+              </button>
+            </div>
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3">
             {NAV.map((item) => (
@@ -94,6 +98,12 @@ export default function AppShell({ children }) {
             ))}
           </nav>
         </header>
+
+        {/* Top bar: wide screens only */}
+        <div className="hidden items-center justify-end gap-3 border-b border-line bg-card/40 px-8 py-3 backdrop-blur lg:flex">
+          <span className="text-sm text-muted">{user?.fullName}</span>
+          <ThemeToggle />
+        </div>
 
         <main className="p-5 sm:p-8">{children}</main>
       </div>

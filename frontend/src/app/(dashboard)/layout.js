@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import AppShell from "@/components/layout/AppShell";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function DashboardLayout({ children }) {
@@ -16,5 +17,5 @@ export default function DashboardLayout({ children }) {
     return <main className="grid min-h-screen place-items-center text-muted">Loading…</main>;
   }
 
-  return <>{children}</>;
+  return <AppShell>{children}</AppShell>;
 }

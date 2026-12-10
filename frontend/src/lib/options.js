@@ -4,6 +4,7 @@ export const PAYMENT_METHODS = [
   { value: "CARD", label: "Card" },
   { value: "BANK_TRANSFER", label: "Bank transfer" },
   { value: "MOBILE_MONEY", label: "Mobile money" },
+  { value: "OTHER", label: "Other" },
 ];
 
 export const RECURRENCES = [

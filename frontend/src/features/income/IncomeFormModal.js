@@ -141,7 +141,13 @@ export default function IncomeFormModal({ item, token, onClose, onSaved }) {
         </div>
 
         <TextField label="Notes" name="notes" value={form.notes} optional
-          onChange={handleChange} error={errors.notes} placeholder="Anything to remember" />
+          onChange={handleChange} error={errors.notes}
+          placeholder={form.paymentMethod === "OTHER"
+            ? "e.g. cheque, crypto, gift, payment from a friend"
+            : "Anything to remember"}
+          hint={form.paymentMethod === "OTHER"
+            ? "You chose Other. Please describe how you were paid."
+            : undefined} />
 
         <div className="flex justify-end gap-3 pt-2">
           <button type="button" onClick={onClose}

@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 const NAV = [
   { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Income", href: "/income", icon: "↗" },
-  { label: "Expenses", href: null, icon: "↘" },
+  { label: "Expenses", href: "/expenses", icon: "↘" },
   { label: "Budgets", href: null, icon: "◎" },
   { label: "Reports", href: null, icon: "▤" },
   { label: "Goals", href: null, icon: "⚑" },

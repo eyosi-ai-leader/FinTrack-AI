@@ -22,3 +22,21 @@ export function updateProfile(data, token) {
 export function changePassword(data, token) {
   return api.put("/api/auth/password", data, token);
 }
+
+// The token comes from the link in the email
+export function verifyEmail(token) {
+  return api.post("/api/auth/verify-email", { token });
+}
+
+export function resendVerification(email) {
+  return api.post("/api/auth/resend-verification", { email });
+}
+
+export function forgotPassword(email) {
+  return api.post("/api/auth/forgot-password", { email });
+}
+
+// data = { token, newPassword }
+export function resetPassword(data) {
+  return api.post("/api/auth/reset-password", data);
+}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import PasswordField from "@/components/forms/PasswordField";
 import TextField from "@/components/forms/TextField";
 import { useAuth } from "@/hooks/useAuth";
-import { changePassword, updateProfile } from "@/services/auth.service";
+import { changePassword, resendVerification, updateProfile } from "@/services/auth.service";
 import { cleanPhone } from "@/lib/validators";
 
 const PHONE_RE = /^(\+251|251|0)?[79]\d{8}$/;
@@ -27,6 +27,43 @@ function Panel({ title, subtitle, children }) {
 function showPhone(phone) {
   if (!phone) return "";
   return phone.startsWith("+251") ? `0${phone.slice(4)}` : phone;
+}
+
+// Shown only while the email is not verified
+function VerifyNotice() {
+  const { user } = useAuth();
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  if (user.emailVerified) return null;
+
+  async function handleResend() {
+    setSending(true);
+    setMessage("");
+    const result = await resendVerification(user.email);
+    setSending(false);
+    setMessage(
+      result.ok
+        ? "We sent a new verification link. Check your inbox (and spam folder)."
+        : result.data?.message || "Could not send the email. Try again later."
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-amber/40 bg-amber/10 p-5">
+      <p className="font-display font-semibold text-amber">Your email is not verified yet</p>
+      <p className="mt-1 text-sm text-muted">
+        We sent a link to {user.email}. Open it to verify your account.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button onClick={handleResend} disabled={sending}
+          className="rounded-lg border border-line px-4 py-2 text-sm transition hover:bg-soft disabled:opacity-50">
+          {sending ? "Sending..." : "Send the email again"}
+        </button>
+        {message && <span className="text-sm text-muted">{message}</span>}
+      </div>
+    </div>
+  );
 }
 
 function ProfileForm() {
@@ -93,7 +130,7 @@ function ProfileForm() {
           onChange={handleChange} error={errors.fullName} maxLength={100} />
 
         <TextField label="Email" name="email" value={user.email} disabled readOnly
-          hint={user.emailVerified ? "Verified" : "Email cannot be changed"} />
+          hint={user.emailVerified ? "Verified ✓" : "Not verified yet"} />
 
         <TextField label="Phone" name="phone" type="tel" optional value={form.phone}
           onChange={handleChange} error={errors.phone} placeholder="0911223344" />
@@ -209,6 +246,7 @@ export default function SettingsPage() {
       <p className="mt-1 text-muted">Manage your account</p>
 
       <div className="mt-6 space-y-6">
+        <VerifyNotice />
         <ProfileForm />
         <PasswordForm />
       </div>

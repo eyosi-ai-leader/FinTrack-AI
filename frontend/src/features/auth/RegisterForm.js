@@ -69,10 +69,11 @@ export default function RegisterForm() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-soft text-2xl text-green">
             ✓
           </div>
-          <h1 className="mt-5 font-display text-2xl font-semibold">Your account is ready</h1>
-          <p className="mt-2 text-sm text-muted">
-            Welcome, {createdUser.fullName}. Your account was created with {createdUser.email}.
-          </p>
+          <h1 className="mt-5 font-display text-2xl font-semibold">Check your email</h1>
+<p className="mt-2 text-sm text-muted">
+  Welcome, {createdUser.fullName}. We sent a verification link to {createdUser.email}.
+  Open it to finish setting up your account.
+</p>
           <Link
             href="/login"
             className="mt-6 inline-block rounded-lg bg-green px-6 py-3 font-semibold text-on transition hover:opacity-90"

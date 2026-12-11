@@ -1,4 +1,5 @@
 import Logo from "@/components/common/Logo";
+import { InstallButton } from "@/context/InstallContext";
 
 const BENEFITS = [
   { icon: "↗", color: "text-green", title: "Live numbers", text: "Every figure comes from your own records, never from a sample." },
@@ -46,6 +47,9 @@ export default function AuthLayout({ children }) {
             <Logo size="lg" />
           </div>
           {children}
+          <div className="mt-4">
+            <InstallButton />
+          </div>
         </div>
       </section>
     </main>

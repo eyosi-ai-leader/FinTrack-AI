@@ -7,6 +7,7 @@ import PasswordField from "@/components/forms/PasswordField";
 import TextField from "@/components/forms/TextField";
 import AuthLayout from "@/components/layout/AuthLayout";
 import { useAuth } from "@/hooks/useAuth";
+import { resendVerification } from "@/services/auth.service";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,6 +18,8 @@ export default function LoginForm() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [notVerified, setNotVerified] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   // Already logged in? Go to the dashboard.
@@ -33,6 +36,8 @@ export default function LoginForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     setServerError("");
+    setNotVerified(false);
+    setResendMessage("");
 
     const found = {};
     if (!EMAIL_RE.test(form.email.trim())) found.email = "Enter a valid email address";
@@ -48,7 +53,19 @@ export default function LoginForm() {
       router.replace("/dashboard");
       return;
     }
+    // The password was right but the email is not verified yet
+    setNotVerified(result.data?.code === "EMAIL_NOT_VERIFIED");
     setServerError(result.data?.message || "Something went wrong. Please try again.");
+  }
+
+  async function handleResend() {
+    setResendMessage("");
+    const result = await resendVerification(form.email.trim());
+    setResendMessage(
+      result.ok
+        ? "We sent a new verification link. Check your inbox (and spam folder)."
+        : result.data?.message || "Could not send the email. Try again later."
+    );
   }
 
   return (
@@ -64,7 +81,17 @@ export default function LoginForm() {
         </div>
 
         {serverError && (
-          <p className="rounded-lg bg-red/15 p-3 text-sm text-red">{serverError}</p>
+          <div className="rounded-lg bg-red/15 p-3 text-sm text-red">
+            <p>{serverError}</p>
+            {notVerified && (
+              <button type="button" onClick={handleResend} className="mt-2 font-semibold underline">
+                Send the verification email again
+              </button>
+            )}
+          </div>
+        )}
+        {resendMessage && (
+          <p className="rounded-lg bg-green/15 p-3 text-sm text-green">{resendMessage}</p>
         )}
 
         <TextField label="Email" name="email" type="email" value={form.email}

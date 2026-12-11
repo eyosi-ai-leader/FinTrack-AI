@@ -1,9 +1,12 @@
 package com.eyos.fintrack.controller;
 
 import com.eyos.fintrack.dto.ChangePasswordRequest;
+import com.eyos.fintrack.dto.EmailRequest;
 import com.eyos.fintrack.dto.LoginRequest;
 import com.eyos.fintrack.dto.LoginResponse;
 import com.eyos.fintrack.dto.RegisterRequest;
+import com.eyos.fintrack.dto.ResetPasswordRequest;
+import com.eyos.fintrack.dto.TokenRequest;
 import com.eyos.fintrack.dto.UpdateProfileRequest;
 import com.eyos.fintrack.dto.UserResponse;
 import com.eyos.fintrack.service.AuthService;
@@ -58,6 +61,32 @@ public class AuthController {
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
         authService.changePassword(userId(jwt), request);
         return Map.of("message", "Password changed");
+    }
+
+    // ---- The endpoints below are public: the user is not logged in when they use them ----
+
+    @PostMapping("/verify-email")
+    public Map<String, String> verifyEmail(@Valid @RequestBody TokenRequest request) {
+        authService.verifyEmail(request.token());
+        return Map.of("message", "Email verified");
+    }
+
+    @PostMapping("/resend-verification")
+    public Map<String, String> resendVerification(@Valid @RequestBody EmailRequest request) {
+        authService.resendVerification(request.email());
+        return Map.of("message", "If your account needs verification, we sent a new link.");
+    }
+
+    @PostMapping("/forgot-password")
+    public Map<String, String> forgotPassword(@Valid @RequestBody EmailRequest request) {
+        authService.forgotPassword(request.email());
+        return Map.of("message", "If an account exists for that email, we sent a reset link.");
+    }
+
+    @PostMapping("/reset-password")
+    public Map<String, String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request);
+        return Map.of("message", "Password updated");
     }
 
     private Long userId(Jwt jwt) {

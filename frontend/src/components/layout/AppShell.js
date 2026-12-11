@@ -12,7 +12,7 @@ const NAV = [
   { label: "Income", href: "/income", icon: "↗" },
   { label: "Expenses", href: "/expenses", icon: "↘" },
   { label: "Budgets", href: "/budgets", icon: "◎" },
-  { label: "Reports", href: null, icon: "▤" },
+  { label: "Reports", href: "/reports", icon: "▤" },
   { label: "Goals", href: "/goals", icon: "⚑" },
 ];
 

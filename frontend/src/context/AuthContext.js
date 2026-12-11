@@ -77,9 +77,12 @@ export function AuthProvider({ children }) {
     router.replace("/login");
   }, [router]);
 
+  // NEW: lets the Settings page refresh the user after a profile change
+  const updateUser = useCallback((newUser) => setUser(newUser), []);
+
   const value = useMemo(
-    () => ({ user, token, loading, isAuthenticated: Boolean(user), login, logout }),
-    [user, token, loading, login, logout]
+    () => ({ user, token, loading, isAuthenticated: Boolean(user), login, logout, updateUser }),
+    [user, token, loading, login, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

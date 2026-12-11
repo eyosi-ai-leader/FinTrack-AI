@@ -1,10 +1,13 @@
 package com.eyos.fintrack.service;
 
+import com.eyos.fintrack.dto.ChangePasswordRequest;
 import com.eyos.fintrack.dto.LoginRequest;
 import com.eyos.fintrack.dto.LoginResponse;
 import com.eyos.fintrack.dto.RegisterRequest;
+import com.eyos.fintrack.dto.UpdateProfileRequest;
 import com.eyos.fintrack.dto.UserResponse;
 import com.eyos.fintrack.entity.User;
+import com.eyos.fintrack.exception.BadRequestException;
 import com.eyos.fintrack.exception.EmailAlreadyExistsException;
 import com.eyos.fintrack.exception.EmailNotVerifiedException;
 import com.eyos.fintrack.exception.InvalidCredentialsException;
@@ -21,15 +24,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptService loginAttemptService;
     private final boolean requireVerifiedEmail;
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
+                       LoginAttemptService loginAttemptService,
                        @Value("${app.auth.require-verified-email}") boolean requireVerifiedEmail) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginAttemptService = loginAttemptService;
         this.requireVerifiedEmail = requireVerifiedEmail;
     }
 
@@ -57,16 +63,19 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(InvalidCredentialsException::new);
+        // Locked after 5 wrong passwords (see LoginAttemptService)
+        loginAttemptService.checkAllowed(email);
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            loginAttemptService.recordFailure(email);
             throw new InvalidCredentialsException();
         }
         if (requireVerifiedEmail && !user.isEmailVerified()) {
             throw new EmailNotVerifiedException();
         }
 
+        loginAttemptService.recordSuccess(email);
         return new LoginResponse(
                 jwtService.generateToken(user),
                 jwtService.getExpiresInSeconds(),
@@ -78,6 +87,35 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(InvalidCredentialsException::new);
         return toResponse(user);
+    }
+
+    // Name, phone and currency. The email stays the same.
+    @Transactional
+    public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        user.setFullName(request.fullName().trim());
+        user.setPhone(normalizePhone(request.phone()));
+        user.setCurrency(request.currency().toUpperCase());
+
+        return toResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(InvalidCredentialsException::new);
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Your current password is incorrect");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Your new password must be different from the current one");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     private UserResponse toResponse(User user) {

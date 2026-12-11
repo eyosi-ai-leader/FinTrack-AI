@@ -6,7 +6,6 @@ import Logo from "@/components/common/Logo";
 import ThemeToggle from "@/components/common/ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 
-// href: null means "page not built yet"
 const NAV = [
   { label: "Dashboard", href: "/dashboard", icon: "▦" },
   { label: "Income", href: "/income", icon: "↗" },
@@ -14,6 +13,7 @@ const NAV = [
   { label: "Budgets", href: "/budgets", icon: "◎" },
   { label: "Reports", href: "/reports", icon: "▤" },
   { label: "Goals", href: "/goals", icon: "⚑" },
+  { label: "Settings", href: "/settings", icon: "⚙" },
 ];
 
 function NavItem({ item, active, compact = false }) {

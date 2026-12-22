@@ -63,35 +63,28 @@ export default function RegisterForm() {
   return (
     <AuthLayout>
       {createdUser ? (
-        <div className="rounded-2xl border border-line bg-card/80 p-8 text-center backdrop-blur">
-          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-soft text-2xl text-green">
+        <div className="card p-4 p-sm-5 w-100 text-center align-items-center">
+          <div className="d-grid place-items-center ft-h-14 ft-w-14 rounded-4 bg-body-tertiary fs-4 text-success">
             ✓
           </div>
-          <h1 className="mt-5 font-display text-2xl font-semibold">Check your email</h1>
-          <p className="mt-2 text-sm text-muted">
+          <h1 className="mt-4 font-display fs-4 fw-semibold">Check your email</h1>
+          <p className="mt-2 ft-text-sm text-muted">
             Welcome, {createdUser.fullName}. We sent a verification link to {createdUser.email}.
             Open it to finish setting up your account.
           </p>
-          <Link
-            to="/login"
-            className="mt-6 inline-block rounded-lg bg-green px-6 py-3 font-semibold text-on transition hover:opacity-90"
-          >
+          <Link to="/login" className="btn btn-success fw-semibold mt-4">
             Continue to log in
           </Link>
         </div>
       ) : (
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="space-y-4 rounded-2xl border border-line bg-card/80 p-8 backdrop-blur"
-        >
+        <form onSubmit={handleSubmit} noValidate className="card p-4 p-sm-5 gap-3 w-100">
           <div>
-            <h1 className="font-display text-2xl font-semibold">Create your account</h1>
-            <p className="mt-1 text-sm text-muted">Start tracking your money in minutes.</p>
+            <h1 className="font-display fs-4 fw-semibold">Create your account</h1>
+            <p className="mt-1 ft-text-sm text-muted">Start tracking your money in minutes.</p>
           </div>
 
           {serverError && (
-            <p className="rounded-lg bg-red/15 p-3 text-sm text-red">{serverError}</p>
+            <p className="alert alert-danger mb-0 ft-text-sm">{serverError}</p>
           )}
 
           <TextField label="Full name" name="fullName" value={form.fullName}
@@ -108,12 +101,11 @@ export default function RegisterForm() {
             placeholder="0911 22 33 44" autoComplete="tel" />
 
           <div>
-            <label htmlFor="currency"
-              className="mb-1.5 block font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            <label htmlFor="currency" className="label-mono d-block mb-1">
               Currency
             </label>
-            <select id="currency" name="currency" value={form.currency} onChange={handleChange}
-              className="w-full rounded-lg border border-line bg-soft px-4 py-3 text-sm outline-none transition focus:border-green">
+            <select id="currency" name="currency" value={form.currency}
+              onChange={handleChange} className="form-select">
               <option value="ETB">ETB – Ethiopian Birr</option>
               <option value="USD">USD – US Dollar</option>
               <option value="EUR">EUR – Euro</option>
@@ -131,33 +123,34 @@ export default function RegisterForm() {
             placeholder="Repeat your password" autoComplete="new-password" />
 
           <div>
-            <label className="flex items-start gap-3 text-sm text-muted">
-              <input type="checkbox" name="termsAccepted" checked={form.termsAccepted}
-                onChange={handleChange} className="mt-0.5 h-4 w-4 accent-green" />
-              <span>
+            <div className="form-check ft-text-sm">
+              <input id="termsAccepted" type="checkbox" name="termsAccepted"
+                checked={form.termsAccepted} onChange={handleChange}
+                className="form-check-input" />
+              <label htmlFor="termsAccepted" className="form-check-label text-muted">
                 I agree to the{" "}
-                <Link to="/terms" target="_blank" className="text-green hover:underline">
+                <Link to="/terms" target="_blank" className="ft-link">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link to="/privacy" target="_blank" className="text-green hover:underline">
+                <Link to="/privacy" target="_blank" className="ft-link">
                   Privacy Policy
                 </Link>
-              </span>
-            </label>
+              </label>
+            </div>
             {errors.termsAccepted && (
-              <p className="mt-1.5 text-xs text-red">{errors.termsAccepted}</p>
+              <p className="mt-1 ft-text-xs text-danger">{errors.termsAccepted}</p>
             )}
           </div>
 
           <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-green py-3 font-semibold text-on transition hover:opacity-90 disabled:opacity-50">
+            className="btn btn-success btn-lg w-100 fw-semibold">
             {loading ? "Creating account..." : "Create account"}
           </button>
 
-          <p className="text-center text-sm text-muted">
+          <p className="text-center ft-text-sm text-muted">
             Already have an account?{" "}
-            <Link to="/login" className="text-green hover:underline">Log in</Link>
+            <Link to="/login" className="ft-link">Log in</Link>
           </p>
         </form>
       )}

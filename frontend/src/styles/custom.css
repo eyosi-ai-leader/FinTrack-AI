@@ -280,3 +280,9 @@ button:not(.btn) {
 .ft-w-9 { width: 2.25rem; }    .ft-w-10 { width: 2.5rem; }
 .ft-w-11 { width: 2.75rem; }   .ft-w-14 { width: 3.5rem; }
 .ft-w-24 { width: 6rem; }      .ft-w-64 { width: 16rem; }
+
+.ft-link { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.ft-link:hover { color: var(--green); opacity: 0.8; }
+
+.form-check-input:checked { background-color: var(--green); border-color: var(--green); }
+.form-check-input:focus { border-color: var(--green); box-shadow: 0 0 0 0.2rem var(--glow); }

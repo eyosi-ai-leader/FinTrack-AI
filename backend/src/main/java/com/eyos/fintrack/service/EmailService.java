@@ -1,53 +1,134 @@
+
 package com.eyos.fintrack.service;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import java.io.UnsupportedEncodingException;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmailService {
 
-    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(EmailService.class);
 
-    private final JavaMailSender mailSender;
-    private final String from;
-    private final String fromName;
+    private final String mailUrl;
+    private final String secret;
+    private final HttpClient httpClient;
 
-    public EmailService(JavaMailSender mailSender,
-                        @Value("${app.mail.from}") String from,
-                        @Value("${app.mail.from-name}") String fromName) {
-        this.mailSender = mailSender;
-        this.from = from;
-        this.fromName = fromName;
+    public EmailService(
+            @Value("${OTP_MAIL_URL:}") String mailUrl,
+            @Value("${OTP_MAIL_SECRET:}") String secret) {
+
+        this.mailUrl = mailUrl;
+        this.secret = secret;
+
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(20))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
     }
 
-    // Sends one HTML email
     public void send(String to, String subject, String html) {
+
+        if (mailUrl.isBlank() || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "Email service configuration is missing");
+        }
+
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-            helper.setFrom(from, fromName);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(html, true);
-            mailSender.send(message);
-            log.info("Email sent to {}", to);
-        } catch (MessagingException | UnsupportedEncodingException | MailException e) {
-            log.error("Could not send email to {}", to, e);
-            throw new IllegalStateException("Could not send email", e);
+            String payload = """
+                    {
+                      "secret": "%s",
+                      "to": "%s",
+                      "subject": "%s",
+                      "html": "%s"
+                    }
+                    """.formatted(
+                    jsonEscape(secret),
+                    jsonEscape(to),
+                    jsonEscape(subject),
+                    jsonEscape(html)
+            );
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(mailUrl))
+                    .timeout(Duration.ofSeconds(60))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                            payload, StandardCharsets.UTF_8))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(
+                    request,
+                    HttpResponse.BodyHandlers.ofString(
+                            StandardCharsets.UTF_8)
+            );
+
+            if (response.statusCode() < 200
+                    || response.statusCode() >= 300
+                    || !response.body().contains("\"success\":true")) {
+
+                log.error("Email relay returned status {}",
+                        response.statusCode());
+
+                throw new IllegalStateException(
+                        "Email relay rejected the request");
+            }
+
+            log.info("Email successfully sent to {}", to);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Email request was interrupted", e);
+
+        } catch (IOException | IllegalArgumentException e) {
+            log.error("Email delivery failed for {}", to, e);
+            throw new IllegalStateException(
+                    "Could not send email", e);
         }
     }
 
-    // Builds the shared email design. Pass null for buttonText to leave the button out.
-    // Note: when we add user-typed text (like a name), we must escape it first.
-    public String layout(String heading, String message, String buttonText, String buttonUrl) {
+    private String jsonEscape(String value) {
+        StringBuilder result = new StringBuilder();
+
+        for (char c : value.toCharArray()) {
+            switch (c) {
+                case '"' -> result.append("\\\"");
+                case '\\' -> result.append("\\\\");
+                case '\b' -> result.append("\\b");
+                case '\f' -> result.append("\\f");
+                case '\n' -> result.append("\\n");
+                case '\r' -> result.append("\\r");
+                case '\t' -> result.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        result.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        result.append(c);
+                    }
+                }
+            }
+        }
+
+        return result.toString();
+    }
+
+    public String layout(
+            String heading,
+            String message,
+            String buttonText,
+            String buttonUrl) {
+
         String button = (buttonText == null) ? "" : """
                 <p style="margin:28px 0 0;">
                   <a href="%s" style="background:#3DDC97;color:#06210F;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px;display:inline-block;">%s</a>

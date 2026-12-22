@@ -6,7 +6,10 @@ import com.eyos.fintrack.entity.Income;
 import com.eyos.fintrack.entity.Recurrence;
 import com.eyos.fintrack.exception.ResourceNotFoundException;
 import com.eyos.fintrack.repository.IncomeRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +25,24 @@ public class IncomeService {
 
     @Transactional(readOnly = true)
     public List<IncomeResponse> list(Long userId, LocalDate from, LocalDate to) {
-        List<Income> rows = (from != null && to != null)
-                ? incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, from, to)
-                : incomeRepository.findByUserIdOrderByIncomeDateDescIdDesc(userId);
-        return rows.stream().map(this::toResponse).toList();
+        boolean hasRange = from != null && to != null;
+        List<Income> rows;
+        if (hasRange) {
+            rows = new ArrayList<>(incomeRepository
+                    .findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, from, to));
+            // Repeating income that started earlier still belongs to this period
+            rows.addAll(incomeRepository
+                    .findByUserIdAndRecurrenceNotAndIncomeDateBefore(userId, Recurrence.NONE, from));
+            rows.sort(Comparator.comparing(Income::getIncomeDate).thenComparing(Income::getId).reversed());
+        } else {
+            rows = incomeRepository.findByUserIdOrderByIncomeDateDescIdDesc(userId);
+        }
+        return rows.stream()
+                .map(i -> toResponse(i, hasRange
+                        ? RecurrenceCalculator.amountInRange(
+                                i.getAmount(), i.getRecurrence(), i.getIncomeDate(), from, to)
+                        : i.getAmount()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +85,12 @@ public class IncomeService {
         income.setNotes(notes == null || notes.isBlank() ? null : notes.trim());
     }
 
+    // For a single record (get / create / update) the period amount is just the amount
     private IncomeResponse toResponse(Income i) {
+        return toResponse(i, i.getAmount());
+    }
+
+    private IncomeResponse toResponse(Income i, BigDecimal periodAmount) {
         return new IncomeResponse(
                 i.getId(),
                 i.getSource(),
@@ -76,6 +98,7 @@ public class IncomeService {
                 i.getIncomeDate(),
                 i.getPaymentMethod(),
                 i.getRecurrence(),
-                i.getNotes());
+                i.getNotes(),
+                periodAmount);
     }
 }

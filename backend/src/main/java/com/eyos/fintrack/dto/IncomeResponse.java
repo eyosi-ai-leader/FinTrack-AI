@@ -12,5 +12,6 @@ public record IncomeResponse(
         LocalDate incomeDate,
         PaymentMethod paymentMethod,
         Recurrence recurrence,
-        String notes
+        String notes,
+        BigDecimal periodAmount // the part of the amount that belongs to the period asked for
 ) {}

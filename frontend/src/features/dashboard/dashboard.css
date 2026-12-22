@@ -1,0 +1,1014 @@
+/* ==========================================================================
+   Dashboard overview styles. Everything is prefixed "db-" so nothing else
+   in the app is affected. Colours come from your theme in custom.css, so
+   light and dark both work (data-bs-theme).
+   ========================================================================== */
+
+.db {
+  container-type: inline-size;
+  max-width: 76rem;
+  margin: 0 auto;
+
+  /* tag colours (dark) */
+  --db-gb: #12301f;
+  --db-gt: #7be8b0;
+  --db-ab: #3a2d12;
+  --db-at: #ffc66b;
+  --db-rb: #2a1215;
+  --db-rt: #ff8a80;
+}
+[data-bs-theme="light"] .db {
+  --db-gb: #ddf6ea;
+  --db-gt: #12804f;
+  --db-ab: #fff0d6;
+  --db-at: #9a5b00;
+  --db-rb: #fde5e3;
+  --db-rt: #d6453d;
+}
+
+/* ---------- Header ---------- */
+.db-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.db-title {
+  margin-top: 4px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 3.4cqi, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.db-actions {
+  display: flex;
+  gap: 10px;
+}
+.db-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+.db-btn:hover {
+  color: var(--text);
+  border-color: var(--green);
+}
+.db-btn.primary {
+  color: var(--on);
+  background: var(--green);
+  border-color: var(--green);
+}
+.db-btn.primary:hover {
+  color: var(--on);
+  filter: brightness(1.08);
+}
+
+/* ---------- Summary banner ---------- */
+.db-insight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line));
+  border-radius: 20px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--green) 12%, var(--card)),
+    color-mix(in srgb, var(--blue) 10%, var(--card))
+  );
+}
+.db-insight-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--on);
+  font-size: 15px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 12px;
+}
+.db-insight p {
+  margin-top: 2px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ---------- Grids ---------- */
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.db-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.db-grid + .db-grid {
+  margin-top: 16px;
+}
+.db-c8 { grid-column: span 8; }
+.db-c4 { grid-column: span 4; }
+
+@container (max-width: 900px) {
+  .db-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-c8, .db-c4 { grid-column: span 12; }
+  .db-third { grid-column: span 6; }
+  .db-third:last-child { grid-column: span 12; }
+}
+@container (max-width: 640px) {
+  .db-third, .db-third:last-child { grid-column: span 12; }
+}
+@container (max-width: 420px) {
+  .db-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Cards ---------- */
+.db-card {
+  position: relative;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease;
+}
+.db-card:hover {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+}
+.db-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.db-card-title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.db-link {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.db-link:hover {
+  color: var(--text);
+}
+
+/* ---------- Stat cards ---------- */
+.db-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.db-value {
+  margin: 12px 0 4px;
+  overflow: hidden;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 2.3cqi, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.db-value.pos { color: var(--db-gt); }
+.db-value.neg { color: var(--db-rt); }
+.db-muted {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.db-spark {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: 10px;
+}
+
+/* ---------- Tags ---------- */
+.db-tag {
+  flex: none;
+  padding: 3px 9px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--db-gt);
+  background: var(--db-gb);
+  border-radius: 999px;
+}
+.db-tag.warn { color: var(--db-at); background: var(--db-ab); }
+.db-tag.bad  { color: var(--db-rt); background: var(--db-rb); }
+.db-tag.flat { color: var(--muted); background: var(--soft); }
+
+/* ---------- Trend chart ---------- */
+.db-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.db-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.db-chart {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: 220px auto;
+}
+.db-y {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+}
+.db-y span {
+  position: absolute;
+  right: 10px;
+  transform: translateY(-50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.db-plot {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+}
+.db-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.db-cols {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.db-col {
+  position: relative;
+  outline: none;
+}
+.db-col::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.db-dot {
+  position: absolute;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.db-tip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 5px;
+  min-width: 160px;
+  padding: 10px 12px;
+  font-size: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.db-tip div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.db-tip div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.db-tip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.db-col.first .db-tip { left: 0; transform: none; }
+.db-col.last .db-tip { left: auto; right: 0; transform: none; }
+.db-col:hover::before,
+.db-col:focus-visible::before,
+.db-col:hover .db-dot,
+.db-col:focus-visible .db-dot,
+.db-col:hover .db-tip,
+.db-col:focus-visible .db-tip {
+  opacity: 1;
+}
+.db-x {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 10px;
+}
+.db-x span {
+  text-align: center;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- Donut ---------- */
+.db-donut {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  margin: 4px auto 20px;
+}
+.db-donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.db-donut-mid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.db-donut-mid strong {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Lists, bars ---------- */
+.db-list {
+  display: grid;
+  gap: 16px;
+}
+.db-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+.db-row-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.db-row-name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.db-amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.db-pct {
+  flex: none;
+  min-width: 34px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  text-align: right;
+  color: var(--muted);
+}
+.db-bar {
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 999px;
+}
+.db-bar > b {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+.db-note {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------- Recent activity ---------- */
+.db-tx {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.db-tx:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.db-tx:last-child {
+  padding-bottom: 0;
+}
+.db-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b0f14;
+  border-radius: 11px;
+}
+.db-tx-main {
+  flex: 1;
+  min-width: 0;
+}
+.db-tx-main strong {
+  display: block;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-tx-main small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.db-tx-amount {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.db-tx-amount.in { color: var(--db-gt); }
+.db-tx-amount.out { color: var(--db-rt); }
+
+/* ---------- Empty and loading states ---------- */
+.db-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.db-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  color: var(--green);
+  background: var(--soft);
+  border-radius: 14px;
+}
+.db-empty a {
+  color: var(--db-gt);
+  font-weight: 500;
+}
+.db-empty a:hover {
+  text-decoration: underline;
+}
+.db-skel {
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    var(--soft),
+    color-mix(in srgb, var(--soft) 50%, var(--card)),
+    var(--soft)
+  );
+  background-size: 200% 100%;
+  animation: db-shimmer 1.4s linear infinite;
+}
+@keyframes db-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db *,
+  .db *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Header subtitle + button version of .db-btn ---------- */
+.db-sub {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.db button.db-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.db button.db-btn:hover {
+  border-color: var(--green);
+}
+
+/* ---------- AI daily brief ---------- */
+.db-hero {
+  margin-bottom: 16px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line));
+  border-radius: 20px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--green) 12%, var(--card)),
+    color-mix(in srgb, var(--blue) 10%, var(--card))
+  );
+}
+.db-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.db-ai-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--on);
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 9px;
+}
+.db-brief {
+  position: relative;
+  max-width: 900px;
+  margin: 10px 0 16px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.05rem, 2.4cqi, 1.3rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.db-brief-ghost {
+  visibility: hidden;
+}
+.db-brief-live {
+  position: absolute;
+  inset: 0;
+}
+.db-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--green);
+  animation: db-blink 1s infinite;
+}
+@keyframes db-blink {
+  50% { opacity: 0.2; }
+}
+.db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.db button.db-chip {
+  padding: 7px 14px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.db button.db-chip:hover {
+  color: var(--text);
+  border-color: var(--green);
+}
+
+/* ---------- AI suggestion strip (inside cards) ---------- */
+.db-ais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--soft);
+  border: 1px dashed color-mix(in srgb, var(--green) 50%, var(--line));
+  border-radius: 14px;
+}
+.db-ais-t {
+  flex: 1;
+  min-width: 150px;
+  font-size: 0.85rem;
+}
+.db button.db-ais-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--on);
+  background: var(--green);
+  border: 0;
+  border-radius: 999px;
+}
+.db button.db-ais-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* ==========================================================================
+   Shared pieces for the Income and Expenses pages
+   ========================================================================== */
+
+.db button.db-btn.primary {
+  color: var(--on);
+  background: var(--green);
+  border-color: var(--green);
+}
+.db button.db-btn.primary:hover { filter: brightness(1.08); }
+.db button.db-btn:disabled { opacity: 0.5; cursor: default; }
+
+.db-c5 { grid-column: span 5; }
+.db-c7 { grid-column: span 7; }
+.db-c12 { grid-column: span 12; }
+@container (max-width: 900px) {
+  .db-c5, .db-c7 { grid-column: span 12; }
+}
+
+/* Month switcher */
+.db-month {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.db button.db-month-btn {
+  width: 40px;
+  height: 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+.db button.db-month-btn:hover { color: var(--text); }
+.db-month-label {
+  min-width: 128px;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+/* Filter chips */
+.db-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.db button.db-chip.on {
+  color: var(--db-gt);
+  background: var(--db-gb);
+  border-color: var(--green);
+}
+
+.db-tag.blue { color: var(--blue); background: var(--soft); }
+
+/* Records table */
+.db-table-wrap { overflow-x: auto; }
+.db-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.db-table th {
+  padding: 11px 14px;
+  text-align: left;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--soft);
+}
+.db-table th:first-child { border-radius: 12px 0 0 12px; }
+.db-table th:last-child { border-radius: 0 12px 12px 0; }
+.db-table td {
+  padding: 13px 14px;
+  white-space: nowrap;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+.db-table tr:last-child td { border-bottom: 0; }
+
+.db-pn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 500;
+}
+.db-pn small {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.db-num {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.db-num.in { color: var(--db-gt); }
+.db-num small {
+  display: block;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.db-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.db-soft { color: var(--muted); }
+
+.db-acts { text-align: right; }
+.db button.db-act {
+  margin-left: 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.db button.db-act:hover { color: var(--text); }
+.db button.db-act.del { color: var(--db-rt); }
+.db button.db-act.del:hover { text-decoration: underline; }
+
+.db button.db-link-btn {
+  font-weight: 500;
+  color: var(--db-gt);
+}
+.db button.db-link-btn:hover { text-decoration: underline; }
+
+/* ==========================================================================
+   Reports page
+   ========================================================================== */
+
+.db-c6 { grid-column: span 6; }
+@container (max-width: 900px) {
+  .db-c6 { grid-column: span 12; }
+}
+
+.db button.db-btn.sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+}
+
+/* Custom date range */
+.db-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+.db-controls .db-filters { margin-bottom: 0; }
+.db-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.db-dates label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.db-date {
+  height: 38px;
+  padding: 0 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color-scheme: dark;
+}
+[data-bs-theme="light"] .db-date { color-scheme: light; }
+.db-date:focus { outline: none; border-color: var(--green); }
+
+/* Grouped bar chart */
+.rp-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 230px;
+  padding: 0 4px 26px;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    var(--line) calc(25% - 1px),
+    var(--line) 25%
+  );
+  background-size: 100% calc(100% - 26px);
+  background-repeat: no-repeat;
+  overflow-x: auto;
+}
+.rp-group {
+  position: relative;
+  flex: 1;
+  min-width: 34px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  outline: none;
+}
+.rp-group > i {
+  display: block;
+  width: 100%;
+  max-width: 26px;
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  transition: filter 0.15s ease;
+}
+.rp-group:hover > i,
+.rp-group:focus-visible > i { filter: brightness(1.15); }
+.rp-group > span {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.rp-group .db-tip { top: auto; bottom: calc(100% + 6px); }
+.rp-group:hover .db-tip,
+.rp-group:focus-visible .db-tip { opacity: 1; }
+
+/* Formula check */
+.rp-trace {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.rp-trace b { font-weight: 500; color: var(--db-gt); }
+
+.rp-big {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--db-rt);
+}
+
+/* ==========================================================================
+   Budgets, Goals and Settings
+   ========================================================================== */
+
+.db button.db-btn.sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+}
+.db-ais.flush { margin: 0 0 16px; }
+
+/* Progress ring */
+.db-ring { position: relative; flex: none; }
+.db-ring svg { display: block; width: 100%; height: 100%; }
+.db-ring-mid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Card grid: 3 columns, then 2, then 1 */
+.db-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@container (max-width: 900px) {
+  .db-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 600px) {
+  .db-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+.db-cardrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.db-big {
+  margin-top: 2px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.db-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.db-title-row > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.db-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.db-foot-actions { display: flex; gap: 8px; }
+.db-foot .db-act:first-child { margin-left: 0; }

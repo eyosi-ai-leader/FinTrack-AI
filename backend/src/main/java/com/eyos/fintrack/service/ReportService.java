@@ -10,6 +10,7 @@ import com.eyos.fintrack.entity.Expense;
 import com.eyos.fintrack.entity.GoalStatus;
 import com.eyos.fintrack.entity.Income;
 import com.eyos.fintrack.entity.PaymentMethod;
+import com.eyos.fintrack.entity.Recurrence;
 import com.eyos.fintrack.exception.BadRequestException;
 import com.eyos.fintrack.repository.CategoryRepository;
 import com.eyos.fintrack.repository.ExpenseRepository;
@@ -67,20 +68,27 @@ public class ReportService {
             throw new BadRequestException("The date range can be at most 5 years");
         }
 
-        List<Expense> expenses = expenseRepository
-                .findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, from, to);
-        List<Income> incomes = incomeRepository
-                .findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, from, to);
+        // Records inside the range, plus repeating records that started earlier and still apply
+        List<Expense> expenses = new ArrayList<>(expenseRepository
+                .findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, from, to));
+        expenses.addAll(expenseRepository
+                .findByUserIdAndRecurrenceNotAndExpenseDateBefore(userId, Recurrence.NONE, from));
+        List<Income> incomes = new ArrayList<>(incomeRepository
+                .findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, from, to));
+        incomes.addAll(incomeRepository
+                .findByUserIdAndRecurrenceNotAndIncomeDateBefore(userId, Recurrence.NONE, from));
         Map<Long, Category> categories = categoriesFor(userId);
 
-        BigDecimal totalIncome = sumIncomes(incomes);
-        BigDecimal totalExpenses = sumExpenses(expenses);
+        // Every amount is converted to the part that belongs to from..to
+        BigDecimal totalIncome = sumIncomes(incomes, from, to);
+        BigDecimal totalExpenses = sumExpenses(expenses, from, to);
 
         // Average per day, counting only the days that have already happened
         LocalDate today = LocalDate.now();
         LocalDate lastDay = to.isAfter(today) ? today : to;
         long days = lastDay.isBefore(from) ? 1 : ChronoUnit.DAYS.between(from, lastDay) + 1;
-        BigDecimal averageDaily = totalExpenses.divide(BigDecimal.valueOf(days), 2, RoundingMode.HALF_UP);
+        BigDecimal spentSoFar = lastDay.isBefore(from) ? totalExpenses : sumExpenses(expenses, from, lastDay);
+        BigDecimal averageDaily = spentSoFar.divide(BigDecimal.valueOf(days), 2, RoundingMode.HALF_UP);
 
         return new ReportResponse(
                 from,
@@ -90,11 +98,11 @@ public class ReportService {
                 totalIncome.subtract(totalExpenses),
                 savingsRate(totalIncome, totalExpenses),
                 averageDaily,
-                biggestExpense(expenses),
-                categoryTotals(expenses, categories, totalExpenses),
-                sourceTotals(incomes, totalIncome),
-                paymentTotals(expenses, totalExpenses),
-                monthTotals(incomes, expenses, YearMonth.from(from), YearMonth.from(to)));
+                biggestExpense(expenses, from, to),
+                categoryTotals(expenses, categories, totalExpenses, from, to),
+                sourceTotals(incomes, totalIncome, from, to),
+                paymentTotals(expenses, totalExpenses, from, to),
+                monthTotals(incomes, expenses, YearMonth.from(from), YearMonth.from(to), from, to));
     }
 
     // ---------------------------------------------------------------- Dashboard
@@ -107,21 +115,28 @@ public class ReportService {
         LocalDate end = current.atEndOfMonth();
 
         // One query per table for the last 6 months, then everything else is worked out in memory
-        List<Expense> expenses = expenseRepository
+        List<Expense> recentExpenses = expenseRepository
                 .findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, start, end);
-        List<Income> incomes = incomeRepository
+        List<Income> recentIncomes = incomeRepository
                 .findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, start, end);
+
+        // For the totals we also need repeating records that started before these 6 months
+        List<Expense> expenses = new ArrayList<>(recentExpenses);
+        expenses.addAll(expenseRepository
+                .findByUserIdAndRecurrenceNotAndExpenseDateBefore(userId, Recurrence.NONE, start));
+        List<Income> incomes = new ArrayList<>(recentIncomes);
+        incomes.addAll(incomeRepository
+                .findByUserIdAndRecurrenceNotAndIncomeDateBefore(userId, Recurrence.NONE, start));
         Map<Long, Category> categories = categoriesFor(userId);
 
-        List<ReportResponse.MonthTotal> months = monthTotals(incomes, expenses, first, current);
+        List<ReportResponse.MonthTotal> months = monthTotals(incomes, expenses, first, current, start, end);
         ReportResponse.MonthTotal now = months.get(months.size() - 1);
         ReportResponse.MonthTotal before = months.get(months.size() - 2);
 
         LocalDate monthStart = current.atDay(1);
-        List<Expense> monthExpenses = expenses.stream()
-                .filter(e -> !e.getExpenseDate().isBefore(monthStart)).toList();
+        LocalDate monthEnd = current.atEndOfMonth();
         List<ReportResponse.CategoryTotal> topCategories =
-                categoryTotals(monthExpenses, categories, now.expenses()).stream().limit(5).toList();
+                categoryTotals(expenses, categories, now.expenses(), monthStart, monthEnd).stream().limit(5).toList();
 
         List<BudgetResponse> budgets = budgetService.list(userId);
         List<BudgetResponse> alerts = budgets.stream()
@@ -147,7 +162,7 @@ public class ReportService {
                 savingsRate(now.income(), now.expenses()),
                 topCategories,
                 months,
-                recentItems(incomes, expenses, categories),
+                recentItems(recentIncomes, recentExpenses, categories),
                 budgets.size(),
                 alerts,
                 goals.size(),
@@ -167,12 +182,21 @@ public class ReportService {
         return map;
     }
 
-    private BigDecimal sumExpenses(List<Expense> expenses) {
-        return expenses.stream().map(Expense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    // The part of one record that belongs to the period from..to (see RecurrenceCalculator)
+    private BigDecimal expenseIn(Expense e, LocalDate from, LocalDate to) {
+        return RecurrenceCalculator.amountInRange(e.getAmount(), e.getRecurrence(), e.getExpenseDate(), from, to);
     }
 
-    private BigDecimal sumIncomes(List<Income> incomes) {
-        return incomes.stream().map(Income::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
+    private BigDecimal incomeIn(Income i, LocalDate from, LocalDate to) {
+        return RecurrenceCalculator.amountInRange(i.getAmount(), i.getRecurrence(), i.getIncomeDate(), from, to);
+    }
+
+    private BigDecimal sumExpenses(List<Expense> expenses, LocalDate from, LocalDate to) {
+        return expenses.stream().map(e -> expenseIn(e, from, to)).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal sumIncomes(List<Income> incomes, LocalDate from, LocalDate to) {
+        return incomes.stream().map(i -> incomeIn(i, from, to)).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     // part / total as a percent with one decimal; 0 when the total is 0
@@ -187,18 +211,28 @@ public class ReportService {
         return income.subtract(expenses).multiply(HUNDRED).divide(income, 1, RoundingMode.HALF_UP);
     }
 
-    private ReportResponse.TopExpense biggestExpense(List<Expense> expenses) {
-        return expenses.stream()
-                .max(Comparator.comparing(Expense::getAmount))
-                .map(e -> new ReportResponse.TopExpense(e.getTitle(), e.getAmount(), e.getExpenseDate()))
-                .orElse(null);
+    private ReportResponse.TopExpense biggestExpense(List<Expense> expenses, LocalDate from, LocalDate to) {
+        Expense best = null;
+        BigDecimal bestAmount = BigDecimal.ZERO;
+        for (Expense e : expenses) {
+            BigDecimal amount = expenseIn(e, from, to);
+            if (amount.compareTo(bestAmount) > 0) {
+                best = e;
+                bestAmount = amount;
+            }
+        }
+        return best == null ? null : new ReportResponse.TopExpense(best.getTitle(), bestAmount, best.getExpenseDate());
     }
 
     private List<ReportResponse.CategoryTotal> categoryTotals(
-            List<Expense> expenses, Map<Long, Category> categories, BigDecimal totalExpenses) {
+            List<Expense> expenses, Map<Long, Category> categories, BigDecimal totalExpenses,
+            LocalDate from, LocalDate to) {
         Map<Long, BigDecimal> byCategory = new LinkedHashMap<>();
         for (Expense e : expenses) {
-            byCategory.merge(e.getCategoryId(), e.getAmount(), BigDecimal::add);
+            BigDecimal amount = expenseIn(e, from, to);
+            if (amount.signum() != 0) {
+                byCategory.merge(e.getCategoryId(), amount, BigDecimal::add);
+            }
         }
         List<ReportResponse.CategoryTotal> result = new ArrayList<>();
         byCategory.forEach((categoryId, total) -> {
@@ -213,10 +247,14 @@ public class ReportService {
         return result;
     }
 
-    private List<ReportResponse.SourceTotal> sourceTotals(List<Income> incomes, BigDecimal totalIncome) {
+    private List<ReportResponse.SourceTotal> sourceTotals(
+            List<Income> incomes, BigDecimal totalIncome, LocalDate from, LocalDate to) {
         Map<String, BigDecimal> bySource = new LinkedHashMap<>();
         for (Income i : incomes) {
-            bySource.merge(i.getSource().trim(), i.getAmount(), BigDecimal::add);
+            BigDecimal amount = incomeIn(i, from, to);
+            if (amount.signum() != 0) {
+                bySource.merge(i.getSource().trim(), amount, BigDecimal::add);
+            }
         }
         List<ReportResponse.SourceTotal> result = new ArrayList<>();
         bySource.forEach((name, total) ->
@@ -225,10 +263,14 @@ public class ReportService {
         return result;
     }
 
-    private List<ReportResponse.PaymentTotal> paymentTotals(List<Expense> expenses, BigDecimal totalExpenses) {
+    private List<ReportResponse.PaymentTotal> paymentTotals(
+            List<Expense> expenses, BigDecimal totalExpenses, LocalDate from, LocalDate to) {
         Map<PaymentMethod, BigDecimal> byMethod = new LinkedHashMap<>();
         for (Expense e : expenses) {
-            byMethod.merge(e.getPaymentMethod(), e.getAmount(), BigDecimal::add);
+            BigDecimal amount = expenseIn(e, from, to);
+            if (amount.signum() != 0) {
+                byMethod.merge(e.getPaymentMethod(), amount, BigDecimal::add);
+            }
         }
         List<ReportResponse.PaymentTotal> result = new ArrayList<>();
         byMethod.forEach((method, total) ->
@@ -237,25 +279,20 @@ public class ReportService {
         return result;
     }
 
-    // One entry for every month from "first" to "last", even months with no data (they show 0)
+    // One entry for every month from "first" to "last", even months with no data (they show 0).
+    // Every record is converted to the part that belongs to that month (clipped to rangeFrom..rangeTo)
     private List<ReportResponse.MonthTotal> monthTotals(
-            List<Income> incomes, List<Expense> expenses, YearMonth first, YearMonth last) {
-        Map<YearMonth, BigDecimal> incomeByMonth = new HashMap<>();
-        for (Income i : incomes) {
-            incomeByMonth.merge(YearMonth.from(i.getIncomeDate()), i.getAmount(), BigDecimal::add);
-        }
-        Map<YearMonth, BigDecimal> expenseByMonth = new HashMap<>();
-        for (Expense e : expenses) {
-            expenseByMonth.merge(YearMonth.from(e.getExpenseDate()), e.getAmount(), BigDecimal::add);
-        }
-
+            List<Income> incomes, List<Expense> expenses, YearMonth first, YearMonth last,
+            LocalDate rangeFrom, LocalDate rangeTo) {
         List<ReportResponse.MonthTotal> result = new ArrayList<>();
         for (YearMonth ym = first; !ym.isAfter(last); ym = ym.plusMonths(1)) {
+            LocalDate from = ym.atDay(1).isBefore(rangeFrom) ? rangeFrom : ym.atDay(1);
+            LocalDate to = ym.atEndOfMonth().isAfter(rangeTo) ? rangeTo : ym.atEndOfMonth();
             result.add(new ReportResponse.MonthTotal(
                     ym.getYear(),
                     ym.getMonthValue(),
-                    incomeByMonth.getOrDefault(ym, BigDecimal.ZERO),
-                    expenseByMonth.getOrDefault(ym, BigDecimal.ZERO)));
+                    sumIncomes(incomes, from, to),
+                    sumExpenses(expenses, from, to)));
         }
         return result;
     }

@@ -18,5 +18,6 @@ public record BudgetResponse(
         BigDecimal percentUsed,
         BudgetStatus status,
         LocalDate periodStart,
-        LocalDate periodEnd
+        LocalDate periodEnd,
+        BigDecimal monthlyLimit // the limit converted to "per month"
 ) {}

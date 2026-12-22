@@ -6,15 +6,19 @@ import com.eyos.fintrack.entity.Budget;
 import com.eyos.fintrack.entity.BudgetPeriod;
 import com.eyos.fintrack.entity.BudgetStatus;
 import com.eyos.fintrack.entity.Category;
+import com.eyos.fintrack.entity.Expense;
+import com.eyos.fintrack.entity.Recurrence;
 import com.eyos.fintrack.exception.ConflictException;
 import com.eyos.fintrack.exception.ResourceNotFoundException;
 import com.eyos.fintrack.repository.BudgetRepository;
 import com.eyos.fintrack.repository.CategoryRepository;
+import com.eyos.fintrack.repository.ExpenseRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,10 +33,14 @@ public class BudgetService {
 
     private final BudgetRepository budgetRepository;
     private final CategoryRepository categoryRepository;
+    private final ExpenseRepository expenseRepository;
 
-    public BudgetService(BudgetRepository budgetRepository, CategoryRepository categoryRepository) {
+    public BudgetService(BudgetRepository budgetRepository,
+                         CategoryRepository categoryRepository,
+                         ExpenseRepository expenseRepository) {
         this.budgetRepository = budgetRepository;
         this.categoryRepository = categoryRepository;
+        this.expenseRepository = expenseRepository;
     }
 
     @Transactional(readOnly = true)
@@ -112,10 +120,7 @@ public class BudgetService {
         LocalDate start = periodStart(b.getPeriod(), today);
         LocalDate end = periodEnd(b.getPeriod(), today);
 
-        BigDecimal spent = budgetRepository.sumSpent(b.getUserId(), b.getCategoryId(), start, end);
-        if (spent == null) {
-            spent = BigDecimal.ZERO;
-        }
+        BigDecimal spent = spentInPeriod(b.getUserId(), b.getCategoryId(), start, end);
 
         BigDecimal limit = b.getLimitAmount();
         BigDecimal percent = spent.multiply(HUNDRED).divide(limit, 1, RoundingMode.HALF_UP);
@@ -143,7 +148,24 @@ public class BudgetService {
                 percent,
                 status,
                 start,
-                end);
+                end,
+                RecurrenceCalculator.budgetPerMonth(limit, b.getPeriod()));
+    }
+
+    // What was spent in one category during the period. Repeating expenses (daily, weekly,
+    // monthly, yearly) are converted to the part that belongs to this period.
+    private BigDecimal spentInPeriod(Long userId, Long categoryId, LocalDate start, LocalDate end) {
+        List<Expense> rows = new ArrayList<>(
+                expenseRepository.findByUserIdAndCategoryIdAndExpenseDateBetween(userId, categoryId, start, end));
+        rows.addAll(expenseRepository.findByUserIdAndCategoryIdAndRecurrenceNotAndExpenseDateBefore(
+                userId, categoryId, Recurrence.NONE, start));
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (Expense e : rows) {
+            total = total.add(RecurrenceCalculator.amountInRange(
+                    e.getAmount(), e.getRecurrence(), e.getExpenseDate(), start, end));
+        }
+        return total;
     }
 
     // The current week (Monday to Sunday), month or year

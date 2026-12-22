@@ -8,7 +8,10 @@ import com.eyos.fintrack.entity.Recurrence;
 import com.eyos.fintrack.exception.ResourceNotFoundException;
 import com.eyos.fintrack.repository.CategoryRepository;
 import com.eyos.fintrack.repository.ExpenseRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,11 +34,25 @@ public class ExpenseService {
 
     @Transactional(readOnly = true)
     public List<ExpenseResponse> list(Long userId, LocalDate from, LocalDate to) {
-        List<Expense> rows = (from != null && to != null)
-                ? expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, from, to)
-                : expenseRepository.findByUserIdOrderByExpenseDateDescIdDesc(userId);
+        boolean hasRange = from != null && to != null;
+        List<Expense> rows;
+        if (hasRange) {
+            rows = new ArrayList<>(expenseRepository
+                    .findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, from, to));
+            // Repeating expenses that started earlier still belong to this period
+            rows.addAll(expenseRepository
+                    .findByUserIdAndRecurrenceNotAndExpenseDateBefore(userId, Recurrence.NONE, from));
+            rows.sort(Comparator.comparing(Expense::getExpenseDate).thenComparing(Expense::getId).reversed());
+        } else {
+            rows = expenseRepository.findByUserIdOrderByExpenseDateDescIdDesc(userId);
+        }
         Map<Long, Category> categories = categoriesFor(userId);
-        return rows.stream().map(e -> toResponse(e, categories)).toList();
+        return rows.stream()
+                .map(e -> toResponse(e, categories, hasRange
+                        ? RecurrenceCalculator.amountInRange(
+                                e.getAmount(), e.getRecurrence(), e.getExpenseDate(), from, to)
+                        : e.getAmount()))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -93,7 +110,12 @@ public class ExpenseService {
         expense.setNotes(notes == null || notes.isBlank() ? null : notes.trim());
     }
 
+    // For a single record (get / create / update) the period amount is just the amount
     private ExpenseResponse toResponse(Expense e, Map<Long, Category> categories) {
+        return toResponse(e, categories, e.getAmount());
+    }
+
+    private ExpenseResponse toResponse(Expense e, Map<Long, Category> categories, BigDecimal periodAmount) {
         Category c = categories.get(e.getCategoryId());
         return new ExpenseResponse(
                 e.getId(),
@@ -105,6 +127,7 @@ public class ExpenseService {
                 c == null ? FALLBACK_COLOR : c.getColor(),
                 e.getPaymentMethod(),
                 e.getRecurrence(),
-                e.getNotes());
+                e.getNotes(),
+                periodAmount);
     }
 }

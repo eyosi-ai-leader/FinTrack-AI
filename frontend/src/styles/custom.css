@@ -1,0 +1,282 @@
+/* ==========================================================================
+   FinTrack theme for Bootstrap 5.3
+   1) Original colours  2) Bootstrap variable overrides  3) Reset
+   4) Component tweaks  5) Small helper classes (prefix ft-)
+   ========================================================================== */
+
+/* ---------- 1) Original colour palette (dark is the default) ---------- */
+:root,
+[data-bs-theme="dark"] {
+  --bg: #0b0f14;
+  --card: #121821;
+  --soft: #16202b;
+  --line: #1e2936;
+  --text: #e8eef5;
+  --muted: #9aa7b8;
+  --green: #3ddc97;
+  --blue: #7aa7ff;
+  --amber: #ffb547;
+  --red: #ff8a80;
+  --purple: #c9a7ff;
+  --on: #06210f;
+  --grid: rgba(122, 167, 255, 0.06);
+  --glow: rgba(61, 220, 151, 0.14);
+
+  --bs-body-bg: #0b0f14;
+  --bs-body-bg-rgb: 11, 15, 20;
+  --bs-body-color: #e8eef5;
+  --bs-body-color-rgb: 232, 238, 245;
+  --bs-secondary-color: #9aa7b8;
+  --bs-tertiary-bg: #16202b;
+  --bs-tertiary-bg-rgb: 22, 32, 43;
+  --bs-border-color: #1e2936;
+  --bs-success-rgb: 61, 220, 151;
+  --bs-primary-rgb: 122, 167, 255;
+  --bs-warning-rgb: 255, 181, 71;
+  --bs-danger-rgb: 255, 138, 128;
+}
+
+[data-bs-theme="light"] {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --soft: #eaf0f7;
+  --line: #e1e8f0;
+  --text: #0b0f14;
+  --muted: #5b6b7e;
+  --green: #1fb574;
+  --blue: #3b6fe0;
+  --amber: #f29a1f;
+  --red: #d6453d;
+  --purple: #8a5ce0;
+  --on: #ffffff;
+  --grid: rgba(59, 111, 224, 0.07);
+  --glow: rgba(31, 181, 116, 0.12);
+
+  --bs-body-bg: #f1f5f9;
+  --bs-body-bg-rgb: 241, 245, 249;
+  --bs-body-color: #0b0f14;
+  --bs-body-color-rgb: 11, 15, 20;
+  --bs-secondary-color: #5b6b7e;
+  --bs-tertiary-bg: #eaf0f7;
+  --bs-tertiary-bg-rgb: 234, 240, 247;
+  --bs-border-color: #e1e8f0;
+  --bs-success-rgb: 31, 181, 116;
+  --bs-primary-rgb: 59, 111, 224;
+  --bs-warning-rgb: 242, 154, 31;
+  --bs-danger-rgb: 214, 69, 61;
+}
+
+/* ---------- 2) Bootstrap settings ---------- */
+:root {
+  --bs-body-font-family: "IBM Plex Sans", system-ui, sans-serif;
+  --bs-font-monospace: "IBM Plex Mono", ui-monospace, monospace;
+  --bs-form-invalid-border-color: var(--red);
+  --bs-form-invalid-color: var(--red);
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(900px 400px at 15% -5%, var(--glow), transparent),
+    radial-gradient(700px 400px at 95% 0, rgba(122, 167, 255, 0.1), transparent),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
+}
+
+/* ---------- 3) Reset (keeps spacing the way the design was made) ---------- */
+p, h1, h2, h3, h4, h5, h6, ul, ol, dl { margin: 0; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; line-height: inherit; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: inherit; }
+button:not(.btn) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---------- 4) Bootstrap components, restyled ---------- */
+.btn {
+  --bs-btn-border-radius: 0.5rem;
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.625rem;
+  --bs-btn-font-size: 0.875rem;
+}
+.btn-lg { --bs-btn-padding-x: 1.5rem; --bs-btn-padding-y: 0.75rem; --bs-btn-font-size: 1rem; --bs-btn-border-radius: 0.5rem; }
+.btn-sm { --bs-btn-padding-x: 0.75rem; --bs-btn-padding-y: 0.375rem; --bs-btn-font-size: 0.75rem; --bs-btn-border-radius: 0.5rem; }
+
+.btn-success {
+  --bs-btn-color: var(--on);
+  --bs-btn-bg: var(--green);
+  --bs-btn-border-color: var(--green);
+  --bs-btn-hover-color: var(--on);
+  --bs-btn-hover-bg: var(--green);
+  --bs-btn-hover-border-color: var(--green);
+  --bs-btn-active-color: var(--on);
+  --bs-btn-active-bg: var(--green);
+  --bs-btn-active-border-color: var(--green);
+  --bs-btn-disabled-color: var(--on);
+  --bs-btn-disabled-bg: var(--green);
+  --bs-btn-disabled-border-color: var(--green);
+  --bs-btn-focus-shadow-rgb: var(--bs-success-rgb);
+}
+.btn-success:hover { opacity: 0.9; }
+.btn:disabled, .btn.disabled { opacity: 0.5; }
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--soft);
+  --bs-btn-hover-border-color: var(--line);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--soft);
+  --bs-btn-active-border-color: var(--line);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-border-color: var(--line);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--green);
+  --bs-btn-border-color: var(--green);
+  --bs-btn-hover-color: var(--green);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--green) 15%, transparent);
+  --bs-btn-hover-border-color: var(--green);
+  --bs-btn-active-color: var(--green);
+  --bs-btn-active-bg: color-mix(in srgb, var(--green) 15%, transparent);
+  --bs-btn-active-border-color: var(--green);
+}
+
+.card {
+  --bs-card-bg: color-mix(in srgb, var(--card) 80%, transparent);
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: 1rem;
+  --bs-card-color: var(--text);
+  backdrop-filter: blur(8px);
+}
+
+.modal-content {
+  --bs-modal-bg: var(--card);
+  --bs-modal-color: var(--text);
+  --bs-modal-border-color: var(--line);
+  --bs-modal-border-radius: 1rem;
+}
+
+.alert { --bs-alert-padding-y: 0.75rem; --bs-alert-padding-x: 1rem; --bs-alert-border-color: transparent; }
+.alert-danger  { --bs-alert-color: var(--red);   --bs-alert-bg: color-mix(in srgb, var(--red) 15%, transparent); }
+.alert-success { --bs-alert-color: var(--green); --bs-alert-bg: color-mix(in srgb, var(--green) 15%, transparent); }
+
+.form-control,
+.form-select {
+  background-color: var(--soft);
+  border-color: var(--line);
+  color: var(--text);
+  border-radius: 0.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--soft);
+  color: var(--text);
+  border-color: var(--green);
+  box-shadow: none;
+}
+.form-control::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.form-control.is-invalid,
+.form-select.is-invalid { border-color: var(--red); background-image: none; }
+.form-select { padding-left: 1rem; }
+
+.progress {
+  --bs-progress-bg: var(--soft);
+  --bs-progress-border-radius: 50rem;
+}
+.progress-bar { background-color: var(--green); }
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text);
+  --bs-table-border-color: var(--line);
+}
+
+.badge { font-size: 0.75rem; }
+
+/* ---------- Layout helpers ---------- */
+@media (min-width: 992px) {
+  .app-shell  { display: grid; grid-template-columns: 240px 1fr; }
+  .auth-shell { display: grid; grid-template-columns: 1.05fr 1fr; }
+}
+.place-items-center { place-items: center; }
+.font-display { font-family: "Space Grotesk", system-ui, sans-serif; }
+
+.label-mono {
+  font-family: var(--bs-font-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.logo-box {
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  color: var(--on);
+  box-shadow: 0 0 20px var(--glow);
+}
+
+/* ---------- 5) Small helpers (things Bootstrap has no class for) ---------- */
+.ft-text-xs { font-size: 0.75rem; }
+.ft-text-sm { font-size: 0.875rem; }
+.ft-text-11 { font-size: 11px; }
+.ft-tracking { letter-spacing: 0.08em; }
+.ft-tracking-normal { letter-spacing: normal; }
+.ft-normal-case { text-transform: none; }
+.ft-text-on { color: var(--on); }
+.ft-text-black-80 { color: rgba(0, 0, 0, 0.8); }
+
+.ft-bg-card { background-color: color-mix(in srgb, var(--card) 80%, transparent); }
+.ft-bg-card-40 { background-color: color-mix(in srgb, var(--card) 40%, transparent); }
+.ft-bg-line { background-color: var(--line); }
+.ft-blur { backdrop-filter: blur(8px); }
+.ft-transition { transition: all 0.15s ease; }
+.ft-accent-green { accent-color: var(--green); }
+.ft-cursor-default { cursor: default; }
+.ft-disabled:disabled { opacity: 0.5; cursor: not-allowed; }
+.ft-divide-y > * + * { border-top: 1px solid var(--line); }
+.ft-mt-n2 { margin-top: -0.5rem; }
+.ft-rotate-n90 { transform: rotate(-90deg); }
+
+.ft-hover-soft:hover { background-color: var(--soft); }
+.ft-hover-ink:hover { color: var(--text) !important; }
+.ft-hover-dim:hover { opacity: 0.9; }
+.ft-hover-underline:hover { text-decoration: underline !important; }
+
+.ft-z-40 { z-index: 40; }
+.ft-z-50 { z-index: 50; }
+
+.ft-minw-0 { min-width: 0; }
+.ft-minw-36 { min-width: 9rem; }
+.ft-minw-44px { min-width: 44px; }
+.ft-minw-640px { min-width: 640px; }
+.ft-minw-720px { min-width: 720px; }
+.ft-maxw-md { max-width: 28rem; }
+.ft-maxw-lg { max-width: 32rem; }
+.ft-maxw-3xl { max-width: 48rem; }
+.ft-maxw-6xl { max-width: 72rem; }
+.ft-maxw-18px { max-width: 18px; }
+
+.ft-h-1 { height: 0.25rem; }   .ft-h-1_5 { height: 0.375rem; }
+.ft-h-2 { height: 0.5rem; }    .ft-h-2_5 { height: 0.625rem; }
+.ft-h-4 { height: 1rem; }      .ft-h-8 { height: 2rem; }
+.ft-h-9 { height: 2.25rem; }   .ft-h-10 { height: 2.5rem; }
+.ft-h-11 { height: 2.75rem; }  .ft-h-14 { height: 3.5rem; }
+.ft-h-24 { height: 6rem; }     .ft-h-40 { height: 10rem; }
+
+.ft-w-2 { width: 0.5rem; }     .ft-w-2_5 { width: 0.625rem; }
+.ft-w-4 { width: 1rem; }       .ft-w-8 { width: 2rem; }
+.ft-w-9 { width: 2.25rem; }    .ft-w-10 { width: 2.5rem; }
+.ft-w-11 { width: 2.75rem; }   .ft-w-14 { width: 3.5rem; }
+.ft-w-24 { width: 6rem; }      .ft-w-64 { width: 16rem; }

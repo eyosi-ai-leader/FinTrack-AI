@@ -1,0 +1,406 @@
+/* ==========================================================================
+   Expenses page styles. Everything is prefixed "ex-" so nothing else in the
+   app is affected. Colours come from custom.css, so light and dark both work.
+   ========================================================================== */
+
+.ex {
+  container-type: inline-size;
+  max-width: 76rem;
+  margin: 0 auto;
+
+  /* tag colours (dark) */
+  --ex-gb: #12301f;
+  --ex-gt: #7be8b0;
+  --ex-ab: #3a2d12;
+  --ex-at: #ffc66b;
+  --ex-rb: #2a1215;
+  --ex-rt: #ff8a80;
+}
+[data-bs-theme="light"] .ex {
+  --ex-gb: #ddf6ea;
+  --ex-gt: #12804f;
+  --ex-ab: #fff0d6;
+  --ex-at: #9a5b00;
+  --ex-rb: #fde5e3;
+  --ex-rt: #d6453d;
+}
+
+/* ---------- Header ---------- */
+.ex-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.ex-title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 3.4cqi, 1.95rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ex-sub {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.ex-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Month switcher */
+.ex-month {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.15s ease;
+}
+.ex-month:hover {
+  border-color: var(--green);
+}
+.ex-month button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  font-size: 11px;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.ex-month button:hover {
+  color: var(--text);
+}
+.ex-month span {
+  min-width: 9rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Pill button */
+.ex-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--on);
+  background: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+.ex-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.ex-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Grids ---------- */
+.ex-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ex-c5 { grid-column: span 5; }
+.ex-c7 { grid-column: span 7; }
+.ex-c12 { grid-column: span 12; }
+
+@container (max-width: 960px) {
+  .ex-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ex-c5, .ex-c7 { grid-column: span 12; }
+}
+@container (max-width: 420px) {
+  .ex-stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Cards ---------- */
+.ex-card {
+  position: relative;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease;
+}
+.ex-card:hover {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+}
+.ex-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ex-card-title {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ---------- Stat cards ---------- */
+.ex-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ex-value {
+  margin: 12px 0 4px;
+  overflow: hidden;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 2.3cqi, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.ex-muted {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.ex-spark {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: 8px;
+}
+
+/* ---------- Tags ---------- */
+.ex-tag {
+  flex: none;
+  padding: 3px 9px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ex-gt);
+  background: var(--ex-gb);
+  border-radius: 999px;
+}
+.ex-tag.warn { color: var(--ex-at); background: var(--ex-ab); }
+.ex-tag.flat { color: var(--muted); background: var(--soft); }
+.ex-tag.blue { color: var(--blue); background: var(--soft); }
+
+/* ---------- Category bars ---------- */
+.ex-bi {
+  margin-bottom: 15px;
+}
+.ex-bi:last-child {
+  margin-bottom: 0;
+}
+.ex-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.ex-n {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ex-bar {
+  height: 8px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 4px;
+}
+.ex-bar > b {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ---------- Filter chips ---------- */
+.ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.ex-chip {
+  padding: 7px 14px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+.ex-chip:hover {
+  color: var(--text);
+}
+.ex-chip.on {
+  color: var(--ex-gt);
+  background: var(--ex-gb);
+  border-color: var(--green);
+}
+
+/* ---------- Table ---------- */
+.ex-table-wrap {
+  overflow-x: auto;
+}
+.ex-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+.ex-table th {
+  padding: 11px 14px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--soft);
+}
+.ex-table th:first-child { border-radius: 12px 0 0 12px; }
+.ex-table th:last-child { border-radius: 0 12px 12px 0; text-align: right; }
+.ex-table td {
+  padding: 13px 14px;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.ex-table tr:last-child td {
+  border-bottom: 0;
+}
+.ex-table td.end {
+  text-align: right;
+}
+.ex-pay {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 500;
+}
+.ex-pay small {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.ex-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0b0f14;
+  border-radius: 10px;
+}
+.ex-mono {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ex-mono small {
+  display: block;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ex-dim {
+  color: var(--muted);
+}
+.ex-link {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.ex-link:hover {
+  color: var(--text);
+}
+.ex-link.danger {
+  margin-left: 14px;
+  color: var(--ex-rt);
+}
+.ex-link.danger:hover {
+  color: var(--ex-rt);
+  text-decoration: underline;
+}
+
+/* ---------- Suggestion box ---------- */
+.ex-btn.sm {
+  height: auto;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+.ex-ais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--soft);
+  border: 1px dashed color-mix(in srgb, var(--green) 50%, var(--line));
+  border-radius: 14px;
+}
+.ex-ais-text {
+  flex: 1;
+  min-width: 200px;
+}
+.ex-ais-label {
+  margin-top: 4px;
+}
+.ex-spark-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--on);
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 9px;
+}
+
+/* ---------- Empty ---------- */
+.ex-empty {
+  padding: 18px 4px 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex *,
+  .ex *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}

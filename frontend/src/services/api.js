@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 // One function for every backend call. Always returns { ok, status, data }.
 async function request(path, { method = "GET", body, token } = {}) {

@@ -109,6 +109,7 @@ export default function BudgetsPage() {
             type="button"
             className="db-btn primary"
             onClick={() => setModal({ item: null })}
+            disabled={categories.length === 0}
           >
             + Add budget
           </button>

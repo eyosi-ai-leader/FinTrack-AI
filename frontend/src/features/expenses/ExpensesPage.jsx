@@ -163,6 +163,7 @@ export default function ExpensesPage() {
             type="button"
             className="db-btn primary"
             onClick={() => setModal({ item: null })}
+            disabled={categories.length === 0}
           >
             + Add expense
           </button>

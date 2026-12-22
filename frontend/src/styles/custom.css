@@ -286,3 +286,47 @@ button:not(.btn) {
 
 .form-check-input:checked { background-color: var(--green); border-color: var(--green); }
 .form-check-input:focus { border-color: var(--green); box-shadow: 0 0 0 0.2rem var(--glow); }
+
+/* Register form fixes */
+form:not(.card) > * + * { margin-top: 1rem; }
+
+label[for="currency"] {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+select#currency {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  background-color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+form button[type="submit"] {
+  width: 100%;
+  padding: 0.75rem;
+  font-weight: 600;
+  color: var(--on);
+  background: var(--green);
+  border-radius: 0.5rem;
+}
+form button[type="submit"]:disabled { opacity: 0.5; }
+
+input[name="termsAccepted"] { margin-right: 0.5rem; accent-color: var(--green); }
+
+form a[href="/terms"],
+form a[href="/privacy"],
+form a[href="/login"] {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
